@@ -1,7 +1,7 @@
 -- MAXI HUB | universal entry
 -- loadstring(game:HttpGet("https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/loader.lua"))()
 
-local LOADER_VERSION = "1.3"
+local LOADER_VERSION = "1.5"
 local RAW = "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/"
 local CDN = "https://cdn.jsdelivr.net/gh/kotMa0s1n/MAXI_HUB@main/"
 
@@ -12,6 +12,7 @@ local GAMES = {
 	[3647330858] = { name = "Stepford County Railway", path = "SCR/loader.lua" },
 	[14502598369] = { name = "El Paso BR", path = "el-paso-br/loader.lua" },
 	[2668101271] = { name = "MAXI HUB Farm", url = "https://raw.githubusercontent.com/kotMa0s1n/maxi-hub/master/loader.lua" },
+	[132631375778013] = { name = "Zero Line", path = "Zero-Line/Zero-Line.lua" },
 }
 
 local MIN_BYTES = 64
