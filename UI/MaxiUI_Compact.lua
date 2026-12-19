@@ -1,8 +1,8 @@
--- MaxiUI 1.2 | Client UI module. Only Roblox content IDs for media.
+-- MaxiUI 1.3 | Client UI module. Only Roblox content IDs for media.
 -- Return value: UI. Call UI:CreateWindow(), then window:Tab() and tab:Button().
 local DEFAULT = "Compact"
 
-local UI = {Version = "1.2.0"}
+local UI = {Version = "1.3.0"}
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 -- Roblox Creator Store. Open / Notify: Pro Sound Effects. Close: Xellen (@X3ll3n).
@@ -134,7 +134,10 @@ function UI:CreateWindow(options)
     local pad,head = compact and 10 or 14,compact and 46 or 56
     local sidebar = side and math.clamp(cfg.SideBarWidth or 146,112,w-316) or 0
     local pageW = w-sidebar-2*pad
-    local footerH = showProfile and (side and 114 or 50) or 0
+    -- Keep the left stroke inside the scrolling viewport and preserve the right gutter.
+    local inset=3
+    local rowWidth=pageW-6-inset
+    local footerH = showProfile and 48 or 0
     local pageH = h-head-pad-(side and 0 or 48+footerH)
     local win = {Tabs={},Destroyed=false,Closed=false,Gui=gui}
     local links,hooks,drag = {},{},nil
@@ -203,7 +206,7 @@ function UI:CreateWindow(options)
     shade(face,base:Lerp(accent,0.072),base,72)
     edge(face,accent,0.73)
     -- Only blend the surfaces. Text, controls and avatar stay opaque.
-    local glass=math.clamp(tonumber(cfg.Transparency) or (cfg.Transparent==false and 0 or 0.16),0,0.5)
+    local glass=math.clamp(tonumber(cfg.Transparency) or (cfg.Transparent==false and 0 or 0.02),0,0.5)
     local surfaces=setmetatable({},{__mode="k"})
     local function panelAlpha() return math.min(glass*2,0.55) end
     local function translucent(obj)
@@ -358,36 +361,56 @@ function UI:CreateWindow(options)
     end
 
     if showProfile then
-        local width=side and sidebar-pad-5 or pageW-6
+        local width=side and sidebar-pad-5 or math.min(188,pageW-6)
         local height=footerH-8
         local y=h-pad-height-(compact and 48 or 0)
-        local panel=box(root,"Profile",O(width,height),O(pad,y),card,12)
+        local panel=box(root,"Profile",O(width,height),O(pad,y),card,10)
         translucent(panel)
-        edge(panel,accent,0.78)
-        local diameter=side and 44 or 32
-        local avatar=box(panel,"Portrait",O(diameter,diameter),
-            side and U(0.5,-diameter/2,0,10) or O(9,5),tint,diameter)
-        edge(avatar,accent,0.18)
-        local initials=word(avatar,"Initial",player.Name:sub(1,1):upper(),U(1,0,1,0),O(0,0),15,accent,true)
-        initials.TextXAlignment=Enum.TextXAlignment.Center
-        if player.UserId>0 then
+        edge(panel,accent,0.82)
+        local avatar=box(panel,"Portrait",O(28,28),O(6,6),tint,14)
+        edge(avatar,accent,0.32)
+
+        -- A neutral silhouette is visible only while Roblox has no loaded portrait.
+        local placeholder=box(avatar,"Placeholder",U(1,0,1,0),O(0,0))
+        box(placeholder,"Head",O(8,8),O(10,5),dim,4)
+        box(placeholder,"Shoulders",O(16,7),O(6,15),dim,4)
+        local userId=player.UserId
+        if userId>0 then
             local photo=new("ImageLabel",avatar,{
                 Name="Avatar",Size=U(1,0,1,0),ScaleType=Enum.ScaleType.Crop,ZIndex=2,
-                Image=("rbxthumb://type=AvatarHeadShot&id=%.0f&w=150&h=150"):format(player.UserId),
+                Image=("rbxthumb://type=AvatarHeadShot&id=%.0f&w=150&h=150"):format(userId),
             })
             new("UICorner",photo,{CornerRadius=UDim.new(1,0)})
-            local function loaded() initials.Visible=not photo.IsLoaded end
+            local function loaded() placeholder.Visible=not photo.IsLoaded end
             photo:GetPropertyChangedSignal("IsLoaded"):Connect(loaded)
             loaded()
+
+            -- Resolve the actual headshot without blocking UI creation. Try another
+            -- thumbnail size when the first response is pending or fails to load.
+            local sizes={Enum.ThumbnailSize.Size150x150, Enum.ThumbnailSize.Size100x100,
+                Enum.ThumbnailSize.Size352x352}
+            local function needsPhoto()
+                return not win.Destroyed and gui.Parent and photo.Parent and not photo.IsLoaded
+            end
+            local function requestPhoto(attempt)
+                if not needsPhoto() then return end
+                local ok,url,ready=pcall(function()
+                    return Players:GetUserThumbnailAsync(userId,Enum.ThumbnailType.HeadShot,sizes[attempt])
+                end)
+                if not needsPhoto() then return end
+                if ok and ready and type(url)=="string" and url~="" then
+                    photo.Image=url
+                end
+                if attempt<#sizes then
+                    task.delay(attempt*1.5,function() requestPhoto(attempt+1) end)
+                end
+            end
+            task.spawn(requestPhoto,1)
         end
-        local x=side and 6 or 51
-        local labelWidth=width-x-6
-        local display=word(panel,"DisplayName",player.DisplayName,O(labelWidth,19),O(x,side and 59 or 3),13,white,true)
-        local account=word(panel,"Username","@"..player.Name,O(labelWidth,16),O(x,side and 79 or 22),11,dim)
-        if side then
-            display.TextXAlignment=Enum.TextXAlignment.Center
-            account.TextXAlignment=Enum.TextXAlignment.Center
-        end
+        local x=41
+        local labelWidth=width-x-5
+        word(panel,"DisplayName",player.DisplayName,O(labelWidth,16),O(x,5),12,white,true)
+        word(panel,"Username","@"..player.Name,O(labelWidth,14),O(x,21),11,dim)
         local show=word(panel,"ShowNames","",U(1,0,1,0),O(0,0),12,white,false,true)
         show.ZIndex=4
         show.Activated:Connect(function()
@@ -414,6 +437,10 @@ function UI:CreateWindow(options)
             icon=glyph(link,"Symbol",paths[t.Icon] and t.Icon or fallback,O(11,9),dim)
         end
         local page=scroll(content,"Page"..i,false,U(1,0,1,0),O(0,0),compact and 6 or 9)
+        new("UIPadding",page,{
+            Name="StrokeInset",PaddingLeft=UDim.new(0,inset),
+            PaddingTop=UDim.new(0,inset),PaddingBottom=UDim.new(0,inset),
+        })
         page.Visible=false
         local tab={Index=i,Nav=link,Page=page,Title=name,Label=label,Indicator=indicator,Icon=icon}
         link.MouseEnter:Connect(function()
@@ -432,7 +459,7 @@ function UI:CreateWindow(options)
             return order
         end
         local function row(c,right,extra)
-            local width=pageW-6
+            local width=rowWidth
             local inner=width-24-(right or 0)
             local desc=c.Desc or c.Description
             local hasDesc=type(desc)=="string" and #desc>0
@@ -605,7 +632,7 @@ function UI:CreateWindow(options)
                 animate(chevron,{Rotation=on and 180 or 0})
                 animate(border,{Color=on and accent or dim,Transparency=on and 0.25 or 0.84})
                 animate(list,{Size=U(1,-24,0,on and height or 0)})
-                animate(ctrl.Frame,{Size=O(pageW-6,rh+44+(on and height or 0))})
+                animate(ctrl.Frame,{Size=O(rowWidth,rh+44+(on and height or 0))})
             end
             ctrl.draw=function(v)
                 caption.Text=tostring(v)

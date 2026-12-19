@@ -10,7 +10,7 @@ local window = UI:CreateWindow({
     Id = "MyProject",
     Icon = "layers",
     Profile = true,
-    Transparency = 0.16,
+    Transparency = 0.02,
     SoundVolume = 0.22,
     ToggleKey = Enum.KeyCode.RightShift,
 })
@@ -59,7 +59,7 @@ settings:Button({
 })
 settings:Slider({
     Title = "Background transparency", Step = 1, Suffix = "%",
-    Value = {Min = 0, Max = 50, Default = 16},
+    Value = {Min = 0, Max = 50, Default = 2},
     Callback = function(value) window:SetTransparency(value / 100) end,
 })
 settings:Dropdown({
