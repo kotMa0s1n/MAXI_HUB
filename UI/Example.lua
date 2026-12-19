@@ -8,17 +8,18 @@ local window = UI:CreateWindow({
     Title = "My Project",
     Author = "by kotMa0s1n",
     Id = "MyProject",
+    Icon = "layers",
     ToggleKey = Enum.KeyCode.RightShift,
 })
 
-local main = window:Tab({Title = "Home"})
-local settings = window:Tab({Title = "Settings"})
+local main = window:Tab({Title = "Home", Icon = "home"})
+local settings = window:Tab({Title = "Settings", Icon = "settings"})
 
 main:Section({Title = "Quick actions"})
 local clicks = 0
 local counter = main:Paragraph({Title = "Clicks: 0", Desc = "Use the button below to update the counter."})
 main:Button({
-    Title = "Add one",
+    Title = "Add one", Icon = "plus",
     Callback = function()
         clicks = clicks + 1
         counter:SetTitle("Clicks: " .. clicks)
@@ -61,5 +62,5 @@ settings:Colorpicker({
     Title = "Sample color", Default = Color3.fromRGB(102, 225, 185),
     Callback = function(color) print("Color", color:ToHex()) end,
 })
-settings:Button({Title = "Close window", Callback = function() window:Destroy() end})
+settings:Button({Title = "Close window", Icon = "close", Callback = function() window:Destroy() end})
 window:OnDestroy(function() print("Window closed") end)

@@ -1,8 +1,8 @@
--- MaxiUI 1.0 | Client UI module. No downloads, catalog, or game logic.
+-- MaxiUI 1.1 | Client UI module. No downloads, catalog, or game logic.
 -- Return value: UI. Call UI:CreateWindow(), then window:Tab() and tab:Button().
 local DEFAULT = "Top"
 
-local UI = {Version = "1.0.0"}
+local UI = {Version = "1.1.0"}
 local Players = game:GetService("Players")
 local Input = game:GetService("UserInputService")
 local Tween = game:GetService("TweenService")
@@ -43,6 +43,40 @@ local function roundedButton(parent, name, title, size, pos, fill, color)
     new("UICorner",b,{CornerRadius=UDim.new(0,9)})
     return b
 end
+-- Draw small icons with Roblox objects. Font coverage varies between clients.
+local function edge(obj, color, alpha)
+    return new("UIStroke",obj,{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,
+        Color=color,Thickness=1,Transparency=alpha})
+end
+local function shade(obj,from,to,angle)
+    obj.BackgroundColor3=C("#FFFFFF")
+    new("UIGradient",obj,{Color=ColorSequence.new(from,to),Rotation=angle or 0})
+end
+local paths={
+    down={{4,7,9,12},{9,12,14,7}},
+    arrow={{3,9,15,9},{10,4,15,9},{10,14,15,9}},
+    minus={{4,9,14,9}},
+    close={{4,4,14,14},{14,4,4,14}},
+    check={{3,9,7,13},{7,13,15,5}},
+    home={{2,8,9,2},{9,2,16,8},{4,7,4,15},{14,7,14,15},{4,15,14,15},{9,15,9,11}},
+    settings={{2,4,16,4},{2,9,16,9},{2,14,16,14},{6,2,6,6},{12,7,12,11},{7,12,7,16}},
+    chart={{4,10,4,15},{9,3,9,15},{14,7,14,15}},
+    plus={{3,9,15,9},{9,3,9,15}},
+    layers={{2,6,9,2},{9,2,16,6},{16,6,9,10},{9,10,2,6},{2,11,9,15},{9,15,16,11}},
+    sparkle={{9,1,11,7},{11,7,17,9},{17,9,11,11},{11,11,9,17},{9,17,7,11},{7,11,1,9},{1,9,7,7},{7,7,9,1}},
+}
+paths["sliders-horizontal"]=paths.settings
+local function glyph(parent,name,kind,pos,color)
+    local holder=box(parent,name,O(18,18),pos)
+    for i,coords in ipairs(paths[kind] or paths.layers) do
+        local x,y,x2,y2=table.unpack(coords)
+        local dx,dy=x2-x,y2-y
+        local line=box(holder,"Line"..i,O(math.sqrt(dx*dx+dy*dy)+1,2),O((x+x2)/2,(y+y2)/2),color,1)
+        line.AnchorPoint=V(0.5,0.5)
+        line.Rotation=math.deg(math.atan2(dy,dx))
+    end
+    return holder
+end
 local function invoke(fn,...)
     if type(fn) ~= "function" then return end
     local ok,err = pcall(fn,...)
@@ -71,7 +105,9 @@ function UI:CreateWindow(options)
     local title = cfg.Title or "MaxiUI"
     local accent = cfg.Accent or C(spec.accent)
     local base,card = C(spec.base),C(spec.card)
-    local light = card:Lerp(white,0.07)
+    local light = card:Lerp(white,0.09)
+    local secondary = cfg.Secondary or accent:Lerp(C("#78A6FF"),0.54)
+    local tint = base:Lerp(accent,0.16)
     local player = Players.LocalPlayer
     local parent = cfg.Parent or assert(player,"MaxiUI needs a client"):WaitForChild("PlayerGui")
     local id = "MaxiUI_"..(cfg.Id or cfg.guiName or title)
@@ -120,10 +156,23 @@ function UI:CreateWindow(options)
         cleanup()
         gui:Destroy()
     end
-    local root = box(bounds,"Window",O(w,h),O(0,0),base,spec.radius+4)
+    local root = box(bounds,"Window",O(w,h),O(0,0))
     root.Active=true
     local scale = new("UIScale",root,{Scale=1})
-    new("UIStroke",root,{Color=accent,Thickness=1,Transparency=0.78})
+    for _,spread in ipairs({10,5,2}) do
+        local shadow=box(root,"Shadow",U(1,2*spread,1,2*spread),O(-spread,5-spread),C("#000000"),spec.radius+4+spread)
+        shadow.BackgroundTransparency=0.94-spread*0.004
+    end
+    local face=box(root,"Surface",U(1,0,1,0),O(0,0),base,spec.radius+4)
+    shade(face,base:Lerp(accent,0.072),base,72)
+    edge(face,accent,0.73)
+    local rule=box(face,"HeaderLine",U(1,-pad*2,0,1),O(pad,head-5),accent)
+    shade(rule,accent,secondary)
+    rule.BackgroundTransparency=0.73
+    if side then
+        local divider=box(face,"SidebarLine",O(1,pageH-6),O(sidebar+3,head+3),dim)
+        divider.BackgroundTransparency=0.87
+    end
     local px,py
     local function place(x,y)
         local view = bounds.AbsoluteSize
@@ -161,6 +210,8 @@ function UI:CreateWindow(options)
         begin(io,function(p) place(x+p.X-start.X,y+p.Y-start.Y) end)
     end)
     local badge=box(bar,"Mark",O(30,30),U(0,pad,0.5,-15),accent,10)
+    shade(badge,accent,secondary,45)
+    edge(badge,white,0.77)
     local mark=word(badge,"Initial",cfg.Mark or title:match("%w") or "M",U(1,0,1,0),O(0,0),16,ink,true)
     mark.TextXAlignment=Enum.TextXAlignment.Center
     local function image(parentObj,uri,size,position)
@@ -169,14 +220,25 @@ function UI:CreateWindow(options)
         new("ImageLabel",parentObj,{Name="Icon",Image=uri,Size=size,Position=position,ScaleType=Enum.ScaleType.Crop},8)
         return true
     end
-    if image(badge,cfg.Icon,O(30,30),O(0,0)) then mark.Visible=false end
+    if image(badge,cfg.Icon,O(30,30),O(0,0)) then
+        mark.Visible=false
+    elseif paths[cfg.Icon] then
+        mark.Visible=false
+        glyph(badge,"Symbol",cfg.Icon,O(6,6),ink)
+    end
     local subtitle=cfg.Author and cfg.Author~=""
     local caption=word(bar,"Title",title,U(1,-pad-46,0,21),U(0,pad+40,0.5,subtitle and -18 or -10),16,white,true)
     if subtitle then word(bar,"Author",cfg.Author,U(1,-pad-46,0,15),U(0,pad+40,0.5,2),11,dim) end
     function win:SetTitle(str) caption.Text=str end
-    local minimize=roundedButton(root,"Hide","–",O(34,30),U(1,-86,0,math.floor((head-30)/2)),card,white)
-    local close=roundedButton(root,"Close","×",O(34,30),U(1,-46,0,math.floor((head-30)/2)),card,white)
-    minimize.TextSize,close.TextSize=20,19
+    local function windowButton(name,kind,x,hover)
+        local b=roundedButton(root,name,"",O(34,30),U(1,x,0,math.floor((head-30)/2)),card,white)
+        glyph(b,"Symbol",kind,O(8,6),white)
+        b.MouseEnter:Connect(function() animate(b,{BackgroundColor3=hover}) end)
+        b.MouseLeave:Connect(function() animate(b,{BackgroundColor3=card}) end)
+        return b
+    end
+    local minimize=windowButton("Hide","minus",-86,tint)
+    local close=windowButton("Close","close",-46,C("#AC4059"))
     local op=type(cfg.OpenButton)=="table" and cfg.OpenButton or {}
     local reopen=roundedButton(bounds,"Restore",op.Title or title,O(128,38),U(0,12,0.5,-19),accent,ink)
     reopen.Visible=false
@@ -209,7 +271,14 @@ function UI:CreateWindow(options)
         for _,tab in ipairs(self.Tabs) do
             local selected=tab==target
             tab.Page.Visible=selected
-            animate(tab.Nav,{BackgroundTransparency=selected and 0 or 1,TextColor3=selected and accent or dim})
+            animate(tab.Nav,{BackgroundTransparency=selected and 0 or 1})
+            animate(tab.Label,{TextColor3=selected and white or dim})
+            animate(tab.Indicator,{BackgroundTransparency=selected and 0 or 1})
+            if tab.Icon then
+                for _,segment in ipairs(tab.Icon:GetChildren()) do
+                    animate(segment,{BackgroundColor3=selected and accent or dim})
+                end
+            end
         end
         self.Active=target
         target.Page.Position=O(0,7)
@@ -223,6 +292,8 @@ function UI:CreateWindow(options)
         if prior then prior:Destroy() end
         local toast=box(bounds,"Notice",O(math.max(160,math.min(318,bounds.AbsoluteSize.X-24)),76),U(1,-14,1,0),card,12)
         toast.AnchorPoint,toast.ZIndex=V(1,1),10
+        edge(toast,accent,0.58)
+        box(toast,"Accent",O(3,44),O(0,16),accent,2)
         word(toast,"Title",t.Title or title,U(1,-28,0,20),O(14,9),14,accent,true)
         local msg=word(toast,"Content",t.Content or t.Desc or "",U(1,-28,0,36),O(14,30),12,white)
         msg.TextWrapped=true
@@ -234,17 +305,29 @@ function UI:CreateWindow(options)
         if type(t)=="string" then t={Title=t} end
         local i=#self.Tabs+1
         local name=t.Title or ("Tab "..i)
-        local nw=side and sidebar-pad-5 or math.clamp(Text:GetTextSize(name,13,bold,V(1000,30)).X+46,78,185)
-        local link=roundedButton(nav,"Tab"..i,name,O(nw,36),O(0,0),base:Lerp(accent,0.14),dim)
+        local showIcon=t.Icon~=false
+        local labelOffset=showIcon and 36 or 12
+        local nw=side and sidebar-pad-5 or math.clamp(Text:GetTextSize(name,13,bold,V(1000,30)).X+labelOffset+14,78,192)
+        local link=roundedButton(nav,"Tab"..i,"",O(nw,36),O(0,0),tint,dim)
         link.LayoutOrder,link.BackgroundTransparency=i,1
-        if side then
-            link.TextXAlignment=Enum.TextXAlignment.Left
-            new("UIPadding",link,{PaddingLeft=UDim.new(0,10),PaddingRight=UDim.new(0,6)})
-            if image(link,t.Icon,O(18,18),U(0,0,0.5,-9)) then link.Text="       "..name end
+        local label=word(link,"TabTitle",name,U(1,-labelOffset-6,1,0),O(labelOffset,0),13,dim,true)
+        local indicator=box(link,"Indicator",side and O(3,18) or U(1,-24,0,3),
+            side and O(0,9) or O(12,compact and 0 or 33),accent,2)
+        indicator.BackgroundTransparency=1
+        local icon
+        if showIcon and not image(link,t.Icon,O(18,18),O(11,9)) then
+            local fallback=({"home","settings","chart","layers"})[i] or "layers"
+            icon=glyph(link,"Symbol",paths[t.Icon] and t.Icon or fallback,O(11,9),dim)
         end
         local page=scroll(content,"Page"..i,false,U(1,0,1,0),O(0,0),compact and 6 or 9)
         page.Visible=false
-        local tab={Index=i,Nav=link,Page=page,Title=name}
+        local tab={Index=i,Nav=link,Page=page,Title=name,Label=label,Indicator=indicator,Icon=icon}
+        link.MouseEnter:Connect(function()
+            if win.Active~=tab then animate(link,{BackgroundTransparency=0.48}) end
+        end)
+        link.MouseLeave:Connect(function()
+            if win.Active~=tab then animate(link,{BackgroundTransparency=1}) end
+        end)
         self.Tabs[i]=tab
         function tab:Select() return win:SelectTab(self) end
         link.Activated:Connect(function() tab:Select() end)
@@ -264,6 +347,7 @@ function UI:CreateWindow(options)
             local rh=2*top+20+dh
             local frame=box(page,"Row",O(width,rh+(extra or 0)),O(0,0),card,spec.radius-3)
             frame.LayoutOrder=nextOrder()
+            local rim=edge(frame,white,0.925)
             local titleObj=word(frame,"Title",c.Title or "",O(inner,20),O(12,top),14,white,true)
             if hasDesc then
                 local d=word(frame,"Desc",desc,O(inner,dh),O(12,top+21),12,dim)
@@ -285,9 +369,14 @@ function UI:CreateWindow(options)
             end
             if c.Locked then ctrl:Lock() end
             frame.MouseEnter:Connect(function()
-                if not ctrl.Locked then animate(frame,{BackgroundColor3=card:Lerp(accent,0.055)}) end
+                if ctrl.Locked then return end
+                animate(frame,{BackgroundColor3=card:Lerp(accent,0.055)})
+                animate(rim,{Color=accent,Transparency=0.52})
             end)
-            frame.MouseLeave:Connect(function() animate(frame,{BackgroundColor3=card}) end)
+            frame.MouseLeave:Connect(function()
+                animate(frame,{BackgroundColor3=card})
+                animate(rim,{Color=white,Transparency=0.925})
+            end)
             return ctrl,rh
         end
         local function hit(ctrl,fn)
@@ -299,6 +388,11 @@ function UI:CreateWindow(options)
             local titleText=type(c)=="string" and c or c.Title
             local titleRow=word(page,"Section",titleText,U(1,-8,0,26),O(0,0),13,accent,true)
             titleRow.LayoutOrder=nextOrder()
+            local start=Text:GetTextSize(titleText,13,bold,V(10000,30)).X+12
+            if start<pageW-32 then
+                local line=box(titleRow,"Rule",U(1,-start,0,1),O(start,13),accent)
+                line.BackgroundTransparency=0.8
+            end
             return self
         end
         function tab:Paragraph(c)
@@ -307,14 +401,21 @@ function UI:CreateWindow(options)
         end
         function tab:Button(c)
             local ctrl=row(c,38)
-            local arrow=word(ctrl.Frame,"Action","→",O(24,28),U(1,-36,0.5,-14),19,accent,true)
-            arrow.TextXAlignment=Enum.TextXAlignment.Center
+            local tile=box(ctrl.Frame,"Action",O(28,28),U(1,-39,0.5,-14),tint,8)
+            if not image(tile,c.Icon,O(18,18),O(5,5)) then
+                glyph(tile,"Symbol",paths[c.Icon] and c.Icon or "arrow",O(5,5),accent)
+            end
+            ctrl.Frame.MouseEnter:Connect(function()
+                if not ctrl.Locked then animate(tile,{Position=U(1,-36,0.5,-14)}) end
+            end)
+            ctrl.Frame.MouseLeave:Connect(function() animate(tile,{Position=U(1,-39,0.5,-14)}) end)
             hit(ctrl,function() invoke(c.Callback) end)
             return ctrl
         end
         function tab:Toggle(c)
             local ctrl=row(c,55)
             local trackBox=box(ctrl.Frame,"Switch",O(42,24),U(1,-55,0.5,-12),light,12)
+            edge(trackBox,white,0.85)
             local knob=box(trackBox,"Thumb",O(18,18),O(3,3),white,9)
             ctrl.draw=function(v)
                 animate(trackBox,{BackgroundColor3=v and accent or light})
@@ -334,11 +435,16 @@ function UI:CreateWindow(options)
             assert(hi>lo and step>0,"Slider requires Max > Min and Step > 0")
             local ctrl,rh=row(c,70,26)
             local value=word(ctrl.Frame,"Value","",O(70,20),U(1,-82,0,compact and 10 or 14),13,accent,true)
-            value.TextXAlignment=Enum.TextXAlignment.Right
+            value.TextXAlignment=Enum.TextXAlignment.Center
+            value.BackgroundTransparency,value.BackgroundColor3=0,tint
+            new("UICorner",value,{CornerRadius=UDim.new(0,7)})
             local zone=word(ctrl.Frame,"Drag","",U(1,-36,0,30),O(18,rh-7),12,white,false,true)
             local rail=box(zone,"Track",U(1,0,0,6),U(0,0,0.5,-3),light,3)
             local fill=box(rail,"Fill",U(0,0,1,0),O(0,0),accent,3)
-            box(fill,"Handle",O(14,14),U(1,-7,0.5,-7),white,7)
+            shade(fill,secondary,accent)
+            local handle=box(fill,"Handle",O(14,14),U(1,-7,0.5,-7),white,7)
+            edge(handle,accent,0.18)
+            box(handle,"Core",O(6,6),O(4,4),accent,3)
             ctrl.draw=function(v)
                 value.Text=string.format("%.7g",v)..(c.Suffix or "")
                 fill.Size=U((v-lo)/(hi-lo),0,1,0)
@@ -364,6 +470,11 @@ function UI:CreateWindow(options)
                 TextColor3=white,PlaceholderColor3=dim,Font=plain,TextSize=13,
                 Size=U(1,-24,0,32),Position=U(0,12,1,-42),BackgroundColor3=base,
             },8)
+            local border=edge(input,dim,0.84)
+            input.Focused:Connect(function()
+                if not ctrl.Locked then animate(border,{Color=accent,Transparency=0.22}) end
+            end)
+            input.FocusLost:Connect(function() animate(border,{Color=dim,Transparency=0.84}) end)
             input:GetPropertyChangedSignal("Text"):Connect(function()
                 if ctrl.Locked then input:ReleaseFocus() end
             end)
@@ -385,25 +496,55 @@ function UI:CreateWindow(options)
             assert(#values>0,"Dropdown requires at least one choice")
             local ctrl,rh=row(c,0,44)
             local selector=roundedButton(ctrl.Frame,"Choice","",U(1,-24,0,32),O(12,rh+2),base,accent)
+            local border=edge(selector,dim,0.84)
+            local caption=word(selector,"Selected","",U(1,-52,1,0),O(12,0),13,accent,true)
+            local chevron=glyph(selector,"Chevron","down",U(1,-29,0.5,-9),accent)
             local height=math.min(4,#values)*36
-            local list=scroll(ctrl.Frame,"Choices",false,U(1,-24,0,height),O(12,rh+40),4)
+            local list=scroll(ctrl.Frame,"Choices",false,U(1,-24,0,0),O(12,rh+40),4)
             list.Visible=false
+            local choices,opened={},false
             local function expand(on)
+                opened=on
                 list.Visible=on
-                ctrl.Frame.Size=O(pageW-6,rh+44+(on and height or 0))
+                if on then list.Size=U(1,-24,0,0) end
+                animate(chevron,{Rotation=on and 180 or 0})
+                animate(border,{Color=on and accent or dim,Transparency=on and 0.25 or 0.84})
+                animate(list,{Size=U(1,-24,0,on and height or 0)})
+                animate(ctrl.Frame,{Size=O(pageW-6,rh+44+(on and height or 0))})
             end
-            ctrl.draw=function(v) selector.Text=tostring(v).."   ▾" end
+            ctrl.draw=function(v)
+                caption.Text=tostring(v)
+                for k,entry in ipairs(choices) do
+                    local selected=values[k]==v
+                    entry.tick.Visible=selected
+                    entry.label.TextColor3=selected and accent or white
+                    animate(entry.button,{BackgroundColor3=selected and tint or light})
+                end
+            end
             function ctrl:Set(v,fire)
                 for _,item in ipairs(values) do
-                    if item==v then expand(false) self:emit(v,fire) return true end
+                    if item==v then
+                        if opened then expand(false) end
+                        self:emit(v,fire)
+                        return true
+                    end
                 end
                 return false
             end
-            selector.Activated:Connect(function() if not ctrl.Locked then expand(not list.Visible) end end)
+            selector.Activated:Connect(function() if not ctrl.Locked then expand(not opened) end end)
             for k,v in ipairs(values) do
-                local opt=roundedButton(list,"Option"..k,tostring(v),U(1,-6,0,32),O(0,0),light,white)
+                local opt=roundedButton(list,"Option"..k,"",U(1,-6,0,32),O(0,0),light,white)
                 opt.LayoutOrder=k
+                choices[k]={button=opt,
+                    label=word(opt,"Label",tostring(v),U(1,-48,1,0),O(12,0),13,white,true),
+                    tick=glyph(opt,"Check","check",U(1,-28,0.5,-9),accent)}
                 opt.Activated:Connect(function() if not ctrl.Locked then ctrl:Set(v) end end)
+                opt.MouseEnter:Connect(function()
+                    if not ctrl.Locked then animate(opt,{BackgroundColor3=card:Lerp(accent,0.23)}) end
+                end)
+                opt.MouseLeave:Connect(function()
+                    animate(opt,{BackgroundColor3=ctrl.Value==v and tint or light})
+                end)
             end
             if not ctrl:Set(c.Value or c.Default,false) then ctrl:Set(values[1],false) end
             return ctrl
@@ -414,12 +555,18 @@ function UI:CreateWindow(options)
             local input=field(ctrl,"","#RRGGBB")
             input.Size=O(92,32)
             local palette={"#FF737C","#FFD76D","#66E1B9","#77CAFF","#BBA5FF","#F1F5FC"}
+            local swatches={}
             for k,code in ipairs(palette) do
                 local color=C(code)
                 local b=roundedButton(ctrl.Frame,"Swatch"..k,"",O(23,28),O(111+(k-1)*28,rh+4),color,white)
+                swatches[k]=glyph(b,"Check","check",U(0.5,-9,0.5,-9),ink)
                 b.Activated:Connect(function() if not ctrl.Locked then ctrl:Set(color) end end)
             end
-            ctrl.draw=function(v) preview.BackgroundColor3=v input.Text="#"..v:ToHex() end
+            ctrl.draw=function(v)
+                preview.BackgroundColor3=v
+                input.Text="#"..v:ToHex()
+                for k,tick in ipairs(swatches) do tick.Visible=input.Text:upper()==palette[k] end
+            end
             function ctrl:Set(v,fire)
                 if type(v)=="string" and v:match("^#?%x%x%x%x%x%x$") then v=C(v) end
                 if typeof(v)~="Color3" then return false end
