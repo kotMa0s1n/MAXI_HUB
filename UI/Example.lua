@@ -9,6 +9,9 @@ local window = UI:CreateWindow({
     Author = "by kotMa0s1n",
     Id = "MyProject",
     Icon = "layers",
+    Profile = true,
+    Transparency = 0.16,
+    SoundVolume = 0.22,
     ToggleKey = Enum.KeyCode.RightShift,
 })
 
@@ -44,9 +47,20 @@ main:Button({
 
 settings:Section("Preferences")
 settings:Slider({
-    Title = "Volume", Step = 5, Suffix = "%",
-    Value = {Min = 0, Max = 100, Default = 50},
-    Callback = function(value) print("Volume", value) end,
+    Title = "UI volume", Step = 1, Suffix = "%",
+    Value = {Min = 0, Max = 100, Default = 22},
+    Callback = function(value) window:SetSoundVolume(value / 100) end,
+})
+settings:Button({
+    Title = "Test notification",
+    Callback = function()
+        window:Notify({Title = "MaxiUI", Content = "This is a sample message."})
+    end,
+})
+settings:Slider({
+    Title = "Background transparency", Step = 1, Suffix = "%",
+    Value = {Min = 0, Max = 50, Default = 16},
+    Callback = function(value) window:SetTransparency(value / 100) end,
 })
 settings:Dropdown({
     Title = "Quality", Values = {"Low", "Medium", "High"}, Value = "Medium",

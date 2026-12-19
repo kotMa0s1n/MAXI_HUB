@@ -1,9 +1,12 @@
--- MaxiUI 1.1 | Client UI module. No downloads, catalog, or game logic.
+-- MaxiUI 1.2 | Client UI module. Only Roblox content IDs for media.
 -- Return value: UI. Call UI:CreateWindow(), then window:Tab() and tab:Button().
 local DEFAULT = "Compact"
 
-local UI = {Version = "1.1.0"}
+local UI = {Version = "1.2.0"}
 local Players = game:GetService("Players")
+local SoundService = game:GetService("SoundService")
+-- Roblox Creator Store. Open / Notify: Pro Sound Effects. Close: Xellen (@X3ll3n).
+local defaultSounds = {Open=9120132783, Notify=9119802009, Close=17628141786}
 local Input = game:GetService("UserInputService")
 local Tween = game:GetService("TweenService")
 local Text = game:GetService("TextService")
@@ -118,6 +121,9 @@ function UI:CreateWindow(options)
     local bounds = box(gui,"Bounds",U(1,0,1,0),O(0,0))
     local small = bounds.AbsoluteSize.X>0 and bounds.AbsoluteSize.X<505
     local side = layout=="Sidebar" and not small
+    local user = type(cfg.User)=="table" and cfg.User or {}
+    local showProfile = player and cfg.Profile~=false and cfg.User~=false
+        and user.Enabled~=false and not user.Anonymous
     local sz = cfg.Size
     local function pixels(axis,length,default)
         if not axis then return default end
@@ -128,7 +134,8 @@ function UI:CreateWindow(options)
     local pad,head = compact and 10 or 14,compact and 46 or 56
     local sidebar = side and math.clamp(cfg.SideBarWidth or 146,112,w-316) or 0
     local pageW = w-sidebar-2*pad
-    local pageH = h-head-pad-(side and 0 or 48)
+    local footerH = showProfile and (side and 114 or 50) or 0
+    local pageH = h-head-pad-(side and 0 or 48+footerH)
     local win = {Tabs={},Destroyed=false,Closed=false,Gui=gui}
     local links,hooks,drag = {},{},nil
     local function track(signal,fn)
@@ -141,6 +148,34 @@ function UI:CreateWindow(options)
             Tween:Create(obj,TweenInfo.new(0.16,Enum.EasingStyle.Quart,Enum.EasingDirection.Out),props):Play()
         end
     end
+    -- PlayLocalSound plays an independent copy, so closing the GUI can't cut it off.
+    local sounds=type(cfg.Sounds)=="table" and cfg.Sounds or {}
+    local enabled=cfg.Sounds~=false and sounds.Enabled~=false
+    local volume=math.clamp(tonumber(cfg.SoundVolume or sounds.Volume) or 0.22,0,1)
+    local lastNotify=-math.huge
+    local function play(event)
+        if not enabled or volume<=0 or win.Destroyed then return end
+        local asset=sounds[event]
+        if asset==nil then asset=defaultSounds[event] end
+        if not asset or asset=="" then return end
+        if event=="Notify" then
+            local now=os.clock()
+            if now-lastNotify<0.35 then return end
+            lastNotify=now
+        end
+        if tonumber(asset) then asset="rbxassetid://"..tostring(asset) end
+        if type(asset)~="string" then return end
+        local sound=Instance.new("Sound")
+        local ok,err=pcall(function()
+            sound.SoundId=asset
+            sound.Volume=volume
+            SoundService:PlayLocalSound(sound)
+        end)
+        sound:Destroy()
+        if not ok then warn("[MaxiUI] "..event.." sound: "..tostring(err)) end
+    end
+    function win:SetSoundVolume(v) volume=math.clamp(tonumber(v) or volume,0,1) end
+    function win:SetSoundsEnabled(on) enabled=on==true end
     local function cleanup()
         if win.Destroyed then return end
         win.Destroyed=true
@@ -153,6 +188,7 @@ function UI:CreateWindow(options)
     function win:OnDestroy(fn) hooks[#hooks+1]=fn end
     function win:Destroy()
         if self.Destroyed then return end
+        if not self.Closed then play("Close") end
         cleanup()
         gui:Destroy()
     end
@@ -166,6 +202,23 @@ function UI:CreateWindow(options)
     local face=box(root,"Surface",U(1,0,1,0),O(0,0),base,spec.radius+4)
     shade(face,base:Lerp(accent,0.072),base,72)
     edge(face,accent,0.73)
+    -- Only blend the surfaces. Text, controls and avatar stay opaque.
+    local glass=math.clamp(tonumber(cfg.Transparency) or (cfg.Transparent==false and 0 or 0.16),0,0.5)
+    local surfaces=setmetatable({},{__mode="k"})
+    local function panelAlpha() return math.min(glass*2,0.55) end
+    local function translucent(obj)
+        surfaces[obj]=true
+        obj.BackgroundTransparency=panelAlpha()
+    end
+    face.BackgroundTransparency=glass
+    function win:SetTransparency(value)
+        if self.Destroyed then return end
+        glass=math.clamp(tonumber(value) or glass,0,0.5)
+        face.BackgroundTransparency=glass
+        for obj in pairs(surfaces) do
+            if obj.Parent then obj.BackgroundTransparency=panelAlpha() end
+        end
+    end
     local rule=box(face,"HeaderLine",U(1,-pad*2,0,1),O(pad,head-5),accent)
     shade(rule,accent,secondary)
     rule.BackgroundTransparency=0.73
@@ -243,12 +296,14 @@ function UI:CreateWindow(options)
     local reopen=roundedButton(bounds,"Restore",op.Title or title,O(128,38),U(0,12,0.5,-19),accent,ink)
     reopen.Visible=false
     function win:Open()
-        if self.Destroyed then return end
+        if self.Destroyed or not self.Closed then return end
         self.Closed,root.Visible,reopen.Visible=false,true,false
+        play("Open")
     end
     function win:Close()
-        if self.Destroyed then return end
+        if self.Destroyed or self.Closed then return end
         self.Closed,root.Visible,drag=true,false,nil
+        play("Close")
         reopen.Visible=op.Enabled~=false and (not op.OnlyMobile or Input.TouchEnabled)
     end
     function win:Toggle() if self.Closed then self:Open() else self:Close() end end
@@ -261,7 +316,7 @@ function UI:CreateWindow(options)
         end
     end)
 
-    local nav=scroll(root,"Tabs",not side,side and O(sidebar-pad, pageH) or O(w-pad*2,42),
+    local nav=scroll(root,"Tabs",not side,side and O(sidebar-pad, pageH-footerH) or O(w-pad*2,42),
         O(pad,compact and h-pad-40 or head),6)
     local content=box(root,"Pages",O(pageW,pageH),O(pad+sidebar,head+((side or compact) and 0 or 48)))
     content.ClipsDescendants=true
@@ -288,6 +343,7 @@ function UI:CreateWindow(options)
     function win:Notify(config)
         if self.Destroyed then return end
         local t=type(config)=="string" and {Content=config} or config
+        if t.Sound~=false then play("Notify") end
         local prior=bounds:FindFirstChild("Notice")
         if prior then prior:Destroy() end
         local toast=box(bounds,"Notice",O(math.max(160,math.min(318,bounds.AbsoluteSize.X-24)),76),U(1,-14,1,0),card,12)
@@ -299,6 +355,44 @@ function UI:CreateWindow(options)
         msg.TextWrapped=true
         animate(toast,{Position=U(1,-14,1,-14)})
         task.delay(t.Duration or 3,function() if toast.Parent then toast:Destroy() end end)
+    end
+
+    if showProfile then
+        local width=side and sidebar-pad-5 or pageW-6
+        local height=footerH-8
+        local y=h-pad-height-(compact and 48 or 0)
+        local panel=box(root,"Profile",O(width,height),O(pad,y),card,12)
+        translucent(panel)
+        edge(panel,accent,0.78)
+        local diameter=side and 44 or 32
+        local avatar=box(panel,"Portrait",O(diameter,diameter),
+            side and U(0.5,-diameter/2,0,10) or O(9,5),tint,diameter)
+        edge(avatar,accent,0.18)
+        local initials=word(avatar,"Initial",player.Name:sub(1,1):upper(),U(1,0,1,0),O(0,0),15,accent,true)
+        initials.TextXAlignment=Enum.TextXAlignment.Center
+        if player.UserId>0 then
+            local photo=new("ImageLabel",avatar,{
+                Name="Avatar",Size=U(1,0,1,0),ScaleType=Enum.ScaleType.Crop,ZIndex=2,
+                Image=("rbxthumb://type=AvatarHeadShot&id=%.0f&w=150&h=150"):format(player.UserId),
+            })
+            new("UICorner",photo,{CornerRadius=UDim.new(1,0)})
+            local function loaded() initials.Visible=not photo.IsLoaded end
+            photo:GetPropertyChangedSignal("IsLoaded"):Connect(loaded)
+            loaded()
+        end
+        local x=side and 6 or 51
+        local labelWidth=width-x-6
+        local display=word(panel,"DisplayName",player.DisplayName,O(labelWidth,19),O(x,side and 59 or 3),13,white,true)
+        local account=word(panel,"Username","@"..player.Name,O(labelWidth,16),O(x,side and 79 or 22),11,dim)
+        if side then
+            display.TextXAlignment=Enum.TextXAlignment.Center
+            account.TextXAlignment=Enum.TextXAlignment.Center
+        end
+        local show=word(panel,"ShowNames","",U(1,0,1,0),O(0,0),12,white,false,true)
+        show.ZIndex=4
+        show.Activated:Connect(function()
+            win:Notify({Title=player.DisplayName,Content="@"..player.Name,Sound=false})
+        end)
     end
 
     function win:Tab(t)
@@ -346,6 +440,7 @@ function UI:CreateWindow(options)
             local top=compact and 10 or 14
             local rh=2*top+20+dh
             local frame=box(page,"Row",O(width,rh+(extra or 0)),O(0,0),card,spec.radius-3)
+            translucent(frame)
             frame.LayoutOrder=nextOrder()
             local rim=edge(frame,white,0.925)
             local titleObj=word(frame,"Title",c.Title or "",O(inner,20),O(12,top),14,white,true)
@@ -583,6 +678,7 @@ function UI:CreateWindow(options)
         return tab
     end
     UI.LastWindow=win
+    play("Open")
     return win
 end
 
