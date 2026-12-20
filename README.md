@@ -81,7 +81,11 @@ The check compares generated files with source, parses complete Lua files and ru
 | [src](./src/) · [Universal](./Universal/) | Interface source and tool controllers |
 | [tools](./tools/) · [tests](./tests/) | Build script and offline checks |
 
-This branch publishes the UI library. The [game launcher](https://github.com/kotMa0s1n/MAXI_HUB/tree/main) lives on `main`. Existing module URLs still work. If your script embeds a copy of the library, rebuild that script to pick up the update.
+## Publishing changes
+
+This branch is dedicated to **MaxiUI**. Publish library source, built-in controllers, generated modules, demo projects, tests and documentation here. The previews in `dist` exercise the library’s own components.
+
+Publish every new game script and standalone tool on [**main**](https://github.com/kotMa0s1n/MAXI_HUB/tree/main), including scripts that use MaxiUI. The launcher, picker and game catalog also live there. Publish changes to each branch separately. If a game embeds a copy of MaxiUI, rebuild that game script on `main` to pick up the update.
 
 <p align="center">
   <a href="./docs/assets/maxi-hub.webp">Brand artwork</a> &nbsp; · &nbsp;
