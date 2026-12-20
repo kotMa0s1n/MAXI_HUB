@@ -1,0 +1,27 @@
+name: MaxiUI
+on:
+  push:
+    branches: [maxi-ui]
+  pull_request:
+    branches: [maxi-ui]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Build and test Lua
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Lua
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends lua5.4
+      - name: Verify generated files, syntax and behavior
+        run: sh tools/check.sh
+        env:
+          LUA: lua5.4
