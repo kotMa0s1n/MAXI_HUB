@@ -22,7 +22,15 @@ Use [the universal loader](./loader.lua) in a client environment that supports H
 loadstring(game:HttpGet("https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/loader.lua"))()
 ```
 
-The launcher checks the current place, experience and supported interface markers. If it finds a match, it starts that game’s script. If detection or loading fails, it opens the game picker. Use the picker to browse games or switch to **Universal** for individual tools.
+The launcher reads [one catalog](./HUB/scripts.json) for both automatic detection and manual browsing. It checks the place ID, universe ID and interface markers in that order. Unmatched games and failed launches open the MaxiUI picker.
+
+### Always open the picker
+
+```lua
+loadstring(game:HttpGet("https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/loader.lua"))("picker")
+```
+
+Open **Games** or **Universal** and search by title or feature. On **Home**, use **Copy game template** to get JSON with the current place ID. The [catalog guide](./HUB/README.md) includes examples and a validation command.
 
 Building a Roblox Studio interface? Start with the [MaxiUI installation guide](https://github.com/kotMa0s1n/MAXI_HUB/blob/maxi-ui/UI/README.md#install).
 
@@ -35,8 +43,6 @@ Building a Roblox Studio interface? Start with the [MaxiUI installation guide](h
 | **Zero Line** | Automatic or picker | [Zero-Line/Zero-Line.lua](./Zero-Line/Zero-Line.lua) |
 | **El Paso BR** | Picker | [el-paso-br/loader.lua](./el-paso-br/loader.lua) |
 | **Dragon Adventures** | Automatic or picker | [Farm loader · external repository](https://github.com/kotMa0s1n/maxi-hub/blob/master/loader.lua) |
-
-The **MAXI HUB Farm** catalog entry and **Dragon Adventures** share a loader. The picker combines [catalog entries](./HUB/scripts.json) with routes in [loader.lua](./loader.lua), so some games appear through the launcher even when their names are missing from the JSON file.
 
 ## Universal tools
 
@@ -61,10 +67,9 @@ A game script that uses MaxiUI still belongs on `main`. Keep the library on `max
 <details>
 <summary><b>Adding a game or standalone tool</b></summary>
 
-1. Add the new script to `main`. Keep existing public file paths stable.
-2. For automatic detection, add the game route in [loader.lua](./loader.lua). Check that its place IDs are unique.
-3. For a picker card, update [HUB/scripts.json](./HUB/scripts.json). Use `games` for games and `universal` for standalone tools. Store local artwork in [HUB/icons](./HUB/icons/).
-4. Check the direct entry point, automatic routing where applicable, the picker and its fallback behavior. Update the table above.
+1. Place the release file on `main` or use an existing HTTPS URL.
+2. Add one object to [HUB/scripts.json](./HUB/scripts.json). Use `games` for games and `universal` for tools. No launcher changes are required.
+3. Run `python3 HUB/check_catalog.py` from a checkout. Test both launch modes. See the [examples](./HUB/README.md).
 
 </details>
 

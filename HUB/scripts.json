@@ -3,26 +3,49 @@
     {
       "name": "British Railway",
       "short": "Autopilot, doors, AWS, auto next route",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/br.png",
-      "url": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/BR/loader.lua"
+      "icon": "https://tr.rbxcdn.com/180DAY-125445a32fd17dfa65ef8a5c03909c54/768/432/Image/Webp/noFilter",
+      "path": "BR/loader.lua",
+      "places": [
+        10082031223
+      ],
+      "gui": "railway"
     },
     {
       "name": "Stepford County Railway",
       "short": "Autopilot, doors, AWS, auto next leg",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/scr.png",
-      "url": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/SCR/loader.lua"
+      "icon": "https://tr.rbxcdn.com/180DAY-fd6e4e00a55759af453ffd0c7d64c7be/768/432/Image/Webp/noFilter",
+      "path": "SCR/loader.lua",
+      "places": [
+        696347899,
+        7049848150,
+        3647330858
+      ],
+      "gui": "drive"
+    },
+    {
+      "name": "Zero Line",
+      "short": "DroneScope | Flight, visuals and navigation",
+      "path": "Zero-Line/Zero-Line.lua",
+      "places": [
+        132631375778013
+      ],
+      "universe": 10772119043,
+      "icon": "https://tr.rbxcdn.com/180DAY-b4eb534804d451d3039257bb09d793a4/768/432/Image/Webp/noFilter"
     },
     {
       "name": "El Paso BR",
       "short": "Border RP autopilot",
       "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/epbr.png",
-      "url": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/el-paso-br/loader.lua"
+      "path": "el-paso-br/loader.lua"
     },
     {
-      "name": "MAXI HUB Farm",
-      "short": "AFK trees, stones, auto-sell",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/farm.png",
-      "url": "https://raw.githubusercontent.com/kotMa0s1n/maxi-hub/master/loader.lua"
+      "name": "Dragon Adventures",
+      "short": "MAXI HUB Farm | Trees, stones and auto-sell",
+      "icon": "https://tr.rbxcdn.com/180DAY-4d1f4a28803e296a1795d1e3b02ed092/768/432/Image/Webp/noFilter",
+      "url": "https://raw.githubusercontent.com/kotMa0s1n/maxi-hub/master/loader.lua",
+      "places": [
+        2668101271
+      ]
     }
   ],
   "universal": [
