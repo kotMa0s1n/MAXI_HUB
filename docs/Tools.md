@@ -44,7 +44,7 @@ Flight turns off tracking, Mouse and 3D render off. Turning one of those feature
 | Input | Toggles a movable keyboard and mouse overlay. Drag its top handle to move it. The bottom corner resizes the frame. |
 | Mouse | Select Arrow, Dot or Image and set the size from 12 to 48 pixels. Image accepts a Roblox image asset ID. Hold the right mouse button outside the UI to give the game camera control. |
 | Anti-AFK | Listens for idle events. The client must allow the required input methods. |
-| 3D render off | Pauses world rendering where available. Select Restore 3D or turn off the toggle to resume. |
+| 3D render off | Pauses world rendering where available. Tap Restore 3D, press F8, open the Roblox menu or turn the toggle off to resume. The button stays outside the window when minimized. |
 | Anonymous | Shows the brand mark, MAXI HUB and @MAXI_HUB in this window. Your Roblox identity and in-game chat remain unchanged. |
 
 ## Optional integrations

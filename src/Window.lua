@@ -17,7 +17,7 @@ function UI:CreateWindow(options)
     local id = "MaxiUI_"..(cfg.Id or cfg.guiName or title)
     local old = parent:FindFirstChild(id)
     if old and old:IsA("ScreenGui") then old:Destroy() end
-    local gui = new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=cfg.DisplayOrder or 40,
+    local gui = new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=cfg.DisplayOrder or 2147483392,
         ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
     local bounds = box(gui,"Bounds",U(1,0,1,0),O(0,0))
     local touch=Input.TouchEnabled==true
@@ -66,7 +66,7 @@ function UI:CreateWindow(options)
     local lastNotify=-math.huge
     local function play(event)
         if not enabled or volume<=0 or win.Destroyed then return end
-        local asset=sounds[event]
+        local asset=event=="Meow" and catAudio or sounds[event]
         if asset==nil then asset=defaultSounds[event] end
         if not asset or asset=="" then return end
         if event=="Notify" then
@@ -355,21 +355,16 @@ function UI:CreateWindow(options)
         local panel=box(root,"Profile",O(width,height),O(pad,y),card,10)
         translucent(panel)
         edge(panel,accent,0.82)
-        local avatar=box(panel,"Portrait",O(28,28),O(6,6),tint,14)
+        local avatar=box(panel,"Portrait",O(32,32),O(4,4),tint,16)
         edge(avatar,accent,0.32)
-
-        -- A neutral silhouette is visible only while Roblox has no loaded portrait.
-        local placeholder=box(avatar,"Placeholder",U(1,0,1,0),O(0,0))
-        box(placeholder,"Head",O(8,8),O(10,5),dim,4)
-        box(placeholder,"Shoulders",O(16,7),O(6,15),dim,4)
-        bindPortrait(win,player,avatar,placeholder,track,cfg.AvatarMode or "Auto")
+        catProfile(win,avatar,track,play)
         local logo=brand(panel,O(4,4))
         logo.Visible=false
         local x=41
         local labelWidth=width-x-5
         word(panel,"DisplayName",player.DisplayName,O(labelWidth,16),O(x,5),12,white,true)
         word(panel,"Username","@"..player.Name,O(labelWidth,14),O(x,21),11,dim)
-        local show=word(panel,"ShowNames","",U(1,0,1,0),O(0,0),12,white,false,true)
+        local show=word(panel,"ShowNames","",U(1,-39,1,0),O(39,0),12,white,false,true)
         show.ZIndex=4
         show.Activated:Connect(function()
             if win.Anonymous then return end

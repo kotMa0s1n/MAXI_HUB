@@ -41,26 +41,17 @@ local services={
     TextService={GetTextSize=function(_,t)return vec(#t*7,16) end}
 }
 local warnings={}
-local requests,delayed={},{}
-local function runNext()
-    local fn=table.remove(delayed,1)
-    assert(fn,"no pending thumbnail retry")
-    fn()
-end
-function services.Players:GetUserThumbnailAsync(id,kind,size)
-    assert(id==555 and kind=="HeadShot")
-    requests[#requests+1]=size
-    if size=="Size150x150" then error("simulate unavailable size") end
-    if size=="Size100x100" then return "pending",false end
-    return "rbxassetid://555000",true
-end
+local delayed={}
+local files={}
+local function runNext() table.remove(delayed,1)() end
+function services.Players:GetUserThumbnailAsync() error("Unexpected user thumbnail request") end
 local env=setmetatable({
     game={GetService=function(_,k)return assert(services[k],k)end,HttpGet=function()return "mock" end},
     Enum=setmetatable({},{__index=function()return enum() end}), Instance={new=instance}, Color3={fromHex=color,fromRGB=function()return color("123456")end},
     ColorSequence={new=function(a,b) return {a,b} end},UDim2={new=rect,fromOffset=function(x,y)return rect(0,x,0,y)end},UDim={new=axis},Vector2={new=vec},TweenInfo={new=function()return{}end},
     task={
         spawn=function(f,...) f(...) end,
-        delay=function(dt,fn) if dt==1.5 or dt==3 then delayed[#delayed+1]=fn end end
+        delay=function(dt,fn) if dt==2 then delayed[#delayed+1]=fn end end
     },warn=function(m)warnings[#warnings+1]=m end,print=function()end,
     typeof=function(v)return type(v)=="table" and v.kind or type(v)end
 },{__index=_G})
@@ -72,8 +63,10 @@ for _,fn in ipairs({"MaxiUI","MaxiUI_Top","MaxiUI_Compact"})do
     local txt=f:read("*a") f:close()
     local layout=fn:match("_(%w+)") or "Sidebar"
     assert(txt:find('local DEFAULT = "'..layout..'"',1,true),fn.." layout")
+    env.writefile=function(path,data) files[path]=data end
+    env.getcustomasset=function(path) assert(files[path]) return "local://"..path end
     local UI=assert(load(txt,fn,"t",env))()
-    assert(UI.Version=="1.6.0")
+    assert(UI.Version=="1.6.6")
     local w=UI:CreateWindow({Title="Test",Animations=false})
     local t=w:Tab("One")
     local other=w:Tab({Title="Two"})
@@ -144,24 +137,25 @@ for _,fn in ipairs({"MaxiUI","MaxiUI_Top","MaxiUI_Compact"})do
         assert(entry and entry.id=="rbxassetid://"..event and entry.volume==level,"sound "..event)
     end
     local function windowRoot(win) return child(child(win.Gui,"Bounds"),"Window") end
-    delayed={} requests={}
+    delayed={}
     local ww=UI:CreateWindow({Title="Profile",Id="beta",SoundVolume=0.25})
     expect(9120132783,0.25)
     local root=windowRoot(ww)
     local profile=child(root,"Profile")
     local portrait=child(profile,"Portrait")
     assert(child(profile,"DisplayName").Text=="Example User" and child(profile,"Username").Text=="@example_user_1234567")
-    local avatar=child(portrait,"Avatar")
-    assert(avatar.Image=="rbxthumb://type=AvatarHeadShot&id=555&w=150&h=150")
-    assert(profile.Size.Y.Offset==40 and portrait.Size.X.Offset==28 and portrait.Size.Y.Offset==28)
-    assert(portrait.Position.X.Offset==6 and child(profile,"DisplayName").Position.X.Offset>34)
-    assert(avatar.children[1].CornerRadius.Scale==1 and not portrait:FindFirstChild("Initial"))
-    assert(child(portrait,"Placeholder").Visible and #requests==1)
-    runNext() assert(avatar.Image~="pending" and #requests==2)
-    runNext() assert(avatar.Image=="rbxassetid://555000" and #requests==3)
+    local avatar=child(portrait,"CatPhoto")
+    assert(avatar.Image=="local://MAXI_Kitten_162.png")
+    assert(files["MAXI_Kitten_162.png"]:sub(2,4)=="PNG" and files["MAXI_Meow_1220.mp3"]:sub(1,3)=="ID3")
+    assert(profile.Size.Y.Offset==40 and portrait.Size.X.Offset==32 and portrait.Size.Y.Offset==32)
+    assert(portrait.Position.X.Offset==4 and child(profile,"ShowNames").Position.X.Offset>=36)
+    assert(avatar.children[1].CornerRadius.Scale==1 and not portrait:FindFirstChild("Avatar"))
+    child(portrait,"Cat").Activated:fire()
+    assert(played[#played].id=="local://MAXI_Meow_1220.mp3" and played[#played].volume==0.25)
+    runNext() assert(child(portrait,"CatPreview"))
     avatar.IsLoaded=true
     avatar:GetPropertyChangedSignal("IsLoaded"):fire()
-    assert(not child(portrait,"Placeholder").Visible)
+    assert(not portrait:FindFirstChild("CatPreview"))
     local nav=child(root,"Tabs")
     local pages=child(root,"Pages")
     if fn=="MaxiUI" then
@@ -227,19 +221,17 @@ for _,fn in ipairs({"MaxiUI","MaxiUI_Top","MaxiUI_Compact"})do
     ww:Destroy()
     assert(#played==n+2)
     services.Players.LocalPlayer.UserId=555
-    delayed={} requests={}
+    delayed={}
     ww=UI:CreateWindow({Sounds=false})
     ww:Destroy()
     runNext()
-    assert(#requests==1)
-    delayed={} requests={}
-    ww=UI:CreateWindow({Sounds=false})
-    local fast=child(child(child(windowRoot(ww),"Profile"),"Portrait"),"Avatar")
-    fast.IsLoaded=true
-    runNext()
-    assert(#requests==2 and fast.Image:match("^rbxthumb:"))
-    ww:Destroy()
-    print(fn.." compact profile, thumbnail retries, hover edges, audio and transparency OK")
+    env.writefile=nil env.getcustomasset=nil
+    local fallback=assert(load(txt,fn,"t",env))():CreateWindow({Sounds=false})
+    local tiny=child(child(windowRoot(fallback),"Profile"),"Portrait")
+    assert(child(tiny,"CatPreview") and not tiny:FindFirstChild("CatPhoto"))
+    child(tiny,"Cat").Activated:fire()
+    fallback:Destroy()
+    print(fn.." cat profile, fallback, hover edges, audio and transparency OK")
     assert(#warnings==0,warnings[1])
     print(fn.." OK")
 end

@@ -19,7 +19,7 @@ def factory(name):
 def build():
     common = read('src/Common.lua')
     brand = read('src/Brand.lua')
-    bundle = common + read('src/Controls.lua') + brand
+    bundle = common + read('src/Controls.lua') + brand + read('src/Cat.lua')
     bundle += ''.join(factory(name) for name in MODULES)
     registry = ','.join(f'{name}=module{name}()' for name in MODULES)
     bundle += 'local factories={' + registry + '}\n'

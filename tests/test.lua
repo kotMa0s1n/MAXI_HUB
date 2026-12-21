@@ -41,6 +41,7 @@ local otherHub=instance("ScreenGui") otherHub.Name="MaxiMini_Keys" otherHub.Enab
 local input={InputBegan=signal(),InputChanged=signal(),InputEnded=signal(),GetFocusedTextBox=function()end}
 local played={}
 local services={
+    GuiService={MenuOpened=signal()},
     SoundService={PlayLocalSound=function(_,s) played[#played+1]={id=s.SoundId,volume=s.Volume} end},
     Players={LocalPlayer={Name="example_user_1234567",DisplayName="Example User",UserId=555,WaitForChild=function()return parent end}},UserInputService=input,
     TweenService={Create=function(_,o,_,p)return{Play=function()for k,v in pairs(p)do o[k]=v end end}end},
@@ -156,7 +157,7 @@ local function press(w,title)
 end
 local function key(s)input.InputBegan:fire({UserInputType="Keyboard",KeyCode=s},false)end
 local function clean()
-    for _,s in ipairs({rs.RenderStepped,input.InputBegan,input.InputEnded,input.InputChanged,input.WindowFocusReleased,me.CharacterAdded,me.CharacterRemoving,me.Idled}) do
+    for _,s in ipairs({services.GuiService.MenuOpened,rs.RenderStepped,input.InputBegan,input.InputEnded,input.InputChanged,input.WindowFocusReleased,me.CharacterAdded,me.CharacterRemoving,me.Idled}) do
         check(not next(s.callbacks),"listener leak")
     end
     check(not cas.action and rs.rendering and cam.CameraType=="Custom","session residue")
@@ -338,8 +339,21 @@ for _,size in ipairs({{1280,720,false},{390,844,true},{844,340,true},{320,568,tr
     check(orig.WalkSpeed==18 and hum.WalkSpeed==16,"respawn")
     press(w,"Movement") check(hum.WalkSpeed==18 and hum.JumpPower==42,"restore")
     press(w,"3D render off")
-    check(not rs.rendering,"render off")
+    check(not rs.rendering and child(b,"Restore3D").Modal,"render off")
+    check(w.Gui.DisplayOrder>2000000000,"high layer")
+    for _,trigger in ipairs({"F8","Escape","MenuOpened"}) do
+        if trigger=="MenuOpened" then services.GuiService.MenuOpened:fire() else key(trigger) end
+        check(rs.rendering and not w:GetTool("Render") and not b:FindFirstChild("Restore3D"),trigger)
+        check(not next(services.GuiService.MenuOpened.callbacks),"menu listener detached")
+        press(w,"3D render off")
+    end
+    w:Close()
+    check(child(b,"Restore3D").Parent==b,"restore outside minimized window")
+    w:Open()
     child(b,"Restore3D").Activated:fire() check(rs.rendering,"render restore")
+    rs.rendering=false
+    press(w,"3D render off")
+    check(rs.rendering and not w:GetTool("Render"),"recover legacy state")
     key("F") rs.RenderStepped:fire(0.016)
     check(w:GetTool("Aim") and cam.CFrame.aim==head.Position,"F aim")
     key("F") check(not w:GetTool("Aim"),"F again")

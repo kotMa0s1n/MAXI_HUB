@@ -1,8 +1,8 @@
--- MaxiUI 1.6.0 | Client UI module. Only Roblox content IDs for media.
+-- MaxiUI 1.6.6 | Client UI module. Embedded profile media with an offline fallback.
 -- Return value: UI. Call UI:CreateWindow(), then window:Tab() and tab:Button().
 local DEFAULT = "Sidebar"
 
-local UI = {Version = "1.6.0"}
+local UI = {Version = "1.6.6"}
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 -- Roblox Creator Store. Open / Notify: Pro Sound Effects. Close: Xellen (@X3ll3n).
@@ -206,7 +206,7 @@ local parent=player:WaitForChild("PlayerGui")
 local id="MaxiMini_"..name
 local old=parent:FindFirstChild(id)
 if old then old:Destroy() end
-local gui=new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=52,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local gui=new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=2147483392,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 local bounds=box(gui,"Bounds",U(1,0,1,0),O(0,0))
 local accent=C("#42DEBD")
 local ctx=contextFor(player,gui,bounds,accent)

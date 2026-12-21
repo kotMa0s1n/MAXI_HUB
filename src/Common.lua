@@ -1,8 +1,8 @@
--- MaxiUI 1.6.0 | Client UI module. Only Roblox content IDs for media.
+-- MaxiUI 1.6.6 | Client UI module. Embedded profile media with an offline fallback.
 -- Return value: UI. Call UI:CreateWindow(), then window:Tab() and tab:Button().
 local DEFAULT = "Sidebar"
 
-local UI = {Version = "1.6.0"}
+local UI = {Version = "1.6.6"}
 local Players = game:GetService("Players")
 local SoundService = game:GetService("SoundService")
 -- Roblox Creator Store. Open / Notify: Pro Sound Effects. Close: Xellen (@X3ll3n).

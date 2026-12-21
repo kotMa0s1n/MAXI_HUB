@@ -59,7 +59,7 @@ return function(ctx)
         old={mode=input.MouseBehavior,icon=input.MouseIconEnabled}
         gui=Instance.new("ScreenGui")
         gui.Name="MaxiCursor_"..ctx.id gui.ResetOnSpawn=false
-        gui.DisplayOrder=1000000 gui.ScreenInsets=Enum.ScreenInsets.None
+        gui.DisplayOrder=2147483520 gui.ScreenInsets=Enum.ScreenInsets.None
         gui.Parent=ctx.gui.Parent
         local modal=Instance.new("TextButton")
         modal.Name="Unlock" modal.Size=UDim2.fromOffset(1,1)

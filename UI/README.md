@@ -115,4 +115,8 @@ For value controls, `Get()` reads the value and `Set(value)` updates it. Use `Se
 | Shortcuts | `SetAimKey(Enum.KeyCode.G)`, `GetAimKey()`, `SetAimKey(false)` |
 | End a session | `OnDestroy(fn)`, `Destroy()` |
 
+All layouts use the same cat portrait. When local assets are supported, the library caches the embedded picture and sound as `MAXI_Kitten_162.png` and `MAXI_Meow_1220.mp3`. Tapping the picture plays the sound. Without those APIs, the profile uses a small pixel preview and a text response. No player thumbnail is requested.
+
+Windows use a high `DisplayOrder` in PlayerGui by default. Pass a custom value to coordinate with other game windows. Roblox system menus remain separate. Opening the Roblox menu while 3D is paused resumes rendering.
+
 Set `Anonymous = true` to show the branded card from startup. Set `Profile = false` to omit the card. Hiding a window keeps its tools running. Call `window:Destroy()` to unload. Save preferences in your own project if you want them to persist between sessions.

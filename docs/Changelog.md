@@ -1,8 +1,14 @@
-# MaxiUI 1.6.0
+# MaxiUI 1.6.6
 
 [Overview](../README.md) · [API](../UI/README.md) · [Testing](../tests/README.md)
 
-## Upgrading from 1.3.x
+## Profile and rendering
+
+- Sidebar, Top and Compact share a clickable cat portrait and a fallback for clients without local media.
+- The 3D switch prepares the restore button and shortcuts before pausing rendering. Resume with **F8**, **Esc**, the Roblox menu or **Restore 3D**.
+- The default display order puts MAXI above most game interfaces, with the pointer above MAXI. Explicit window orders still work.
+
+## 1.6.0 · Upgrading from 1.3.x
 
 The three module names and the Starter and Example URLs are unchanged. Studio projects can replace their ModuleScript once and use `Layout` to choose Sidebar, Top or Compact. If your game bundles MaxiUI, regenerate that bundle separately.
 

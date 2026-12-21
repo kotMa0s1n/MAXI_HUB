@@ -2,7 +2,7 @@
   <img src="./docs/assets/maxi-hub.webp" width="680" alt="MAXI HUB">
 </p>
 
-<h1 align="center">MaxiUI 1.6.0</h1>
+<h1 align="center">MaxiUI 1.6.6</h1>
 <p align="center">
   A Roblox client UI library for desktop and touch. Build a dashboard, add live counters and open independent tool panels from one Lua module.
 </p>
@@ -58,6 +58,8 @@ On touch screens, navigation moves to the top. Standard rows use 36 pixels on de
 - **Live values** display one or two read-only stats per row. Pair them with a row of actions.
 - **Floating panels** have independent positions, resize handles and close buttons.
 - **Tools** includes FreeCam, input display, movement, mouse options and a configurable Aim shortcut. Built-in tools start off.
+- **Profile** shows the MAXI cat in every layout. Tap it to play a meow when local media and sound are available.
+- **Restore 3D** stays visible when the window is minimized. Press **F8** or open the Roblox menu to resume rendering.
 - **Anonymous** replaces the hub profile with the MAXI logo and names. **Credits** keeps the community link separate from settings.
 
 See [the controls guide](./docs/Tools.md) for key bindings, client restrictions and optional integrations. For a smaller test, run [FreeCam](./dist/FreeCam_Test.lua), [Keys](./dist/Keys_Test.lua) or [Anti-AFK](./dist/AntiAFK_Test.lua) on its own.

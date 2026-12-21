@@ -5,7 +5,7 @@ local parent=player:WaitForChild("PlayerGui")
 local id="MaxiMini_"..name
 local old=parent:FindFirstChild(id)
 if old then old:Destroy() end
-local gui=new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=52,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
+local gui=new("ScreenGui",parent,{Name=id,ResetOnSpawn=false,DisplayOrder=2147483392,ZIndexBehavior=Enum.ZIndexBehavior.Sibling})
 local bounds=box(gui,"Bounds",U(1,0,1,0),O(0,0))
 local accent=C("#42DEBD")
 local ctx=contextFor(player,gui,bounds,accent)
