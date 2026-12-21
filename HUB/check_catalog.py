@@ -29,17 +29,19 @@ def validate(data, root=ROOT):
                 check(key not in used, f"{kind} {value} already assigned to {used.get(key)}")
                 used[key] = label
 
-            fields = {"name", "short", "icon", "path", "url"}
+            fields = {"name", "short", "tool", "path", "url"}
             if group == "games":
                 fields.update({"places", "universe", "gui"})
             check(isinstance(item, dict), "expected an object")
             check(not set(item) - fields, f"unknown fields {sorted(set(item) - fields)}")
             check("name" in item, "missing name")
-            for key in ("name", "short", "icon", "path", "url"):
+            for key in ("name", "short", "tool", "path", "url"):
                 if key in item:
                     check(isinstance(item[key], str) and item[key].strip(), f"invalid {key}")
-            check(("path" in item) != ("url" in item), "provide path or url")
-            if "path" in item:
+            check(sum(k in item for k in ("path", "url", "tool")) == 1, "provide one source")
+            if "tool" in item:
+                check(group == "universal" and item["tool"] == "Render", "invalid built-in tool")
+            elif "path" in item:
                 path = item["path"]
                 check(re.fullmatch(r"[a-zA-Z0-9_./-]+", path) and ".." not in path
                       and not path.startswith("/"), "invalid path")
@@ -51,8 +53,6 @@ def validate(data, root=ROOT):
                 url = item["url"]
                 check(url.startswith("https://") and urlsplit(url).hostname and not re.search(r"\s", url),
                       "invalid HTTPS URL")
-            if "icon" in item:
-                check(item["icon"].startswith(("https://", "rbxassetid://", "rbxthumb://")), "invalid icon")
             check(isinstance(item.get("places", []), list), "places must be an array")
             for place in item.get("places", []):
                 claim("place", place)

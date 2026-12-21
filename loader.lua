@@ -1,6 +1,6 @@
 -- MAXI HUB | Universal loader
 -- Install as loader.lua in the root of kotMa0s1n/MAXI_HUB.
-local VERSION = "3.0"
+local VERSION = "3.1"
 local RAW = "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/"
 local CDN = "https://cdn.jsdelivr.net/gh/kotMa0s1n/MAXI_HUB@main/"
 local PREFIX = "[MAXI HUB " .. VERSION .. "] "
@@ -111,8 +111,11 @@ local function catalog()
             array(entries)
             for _,e in ipairs(entries) do
                 assert(type(e.name)=="string" and e.name:find("%S"),"Missing title")
-                assert(not e.mirrors and (e.path~=nil)~=(e.url~=nil),"Use path or url for "..e.name)
-                if e.path then
+                assert(e.mirrors==nil,"Mirrors are reserved for the launcher")
+                if e.tool~=nil then
+                    assert(group=="universal" and e.tool=="Render" and e.url==nil and e.path==nil,"Invalid built-in tool")
+                elseif e.path~=nil then
+                    assert(e.url==nil,"Use path or url for "..e.name)
                     assert(type(e.path)=="string" and e.path:match("^[%w_./%-]+$") and not e.path:find("..",1,true)
                         and e.path:sub(1,1)~="/" and e.path~="loader.lua" and e.path~="HUB/hub.lua","Invalid path for "..e.name)
                 else
@@ -163,6 +166,11 @@ local function picker(data,match,failure)
     local busy=false
     local function start(e)
         if busy or win.Destroyed then return end
+        -- Older cached catalogs still point to the standalone blind toggle.
+        if e.tool=="Render" or e.url=="https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/3D%20render.lua" then
+            win:SetMaster("Render",not win:GetTool("Render"))
+            return
+        end
         busy=true
         win:Notify({Title=e.name,Content="Loading..."})
         task.defer(function()
@@ -189,6 +197,16 @@ local function picker(data,match,failure)
     end
     home:ButtonRow({{Text="Browse games",Callback=function() games:Select() end},
                     {Text="Universal tools",Callback=function() tools:Select() end}})
+    home:Button({Title="Restore 3D",Desc="Resume rendering, including after an older session.",Callback=function()
+        local ok
+        if win:GetTool("Render") then
+            ok=win:SetMaster("Render",false)
+        else
+            ok=pcall(function() game:GetService("RunService"):Set3dRenderingEnabled(true) end)
+        end
+        if ok and _G.rndr_dis then _G.rndr_dis=false end
+        win:Notify({Title="3D Render",Content=ok and "Rendering restored." or "This client could not restore rendering."})
+    end})
     home:Section("Developer")
     local ids=string.format("Place %.0f  /  Universe %.0f",game.PlaceId,game.GameId)
     home:Button({Title="Copy current IDs",Desc=ids,Callback=function()
@@ -222,35 +240,8 @@ local function picker(data,match,failure)
         local input=field.Frame:FindFirstChild("Input")
         if input then input:GetPropertyChangedSignal("Text"):Connect(function() filter(input.Text) end) end
         for index,e in ipairs(entries) do
-            local item=tab:Button({Title=e.name,Desc=e.short,Icon=e.icon or "arrow",Callback=function() start(e) end})
+            local item=tab:Button({Title=e.name,Desc=e.short,Icon="arrow",Callback=function() start(e) end})
             rows[index]={text=(e.name.." "..(e.short or "")):lower(),item=item}
-            local asset=getcustomasset or getsynasset
-            if type(e.icon)=="string" and e.icon:match("^https://") and type(asset)=="function" and type(writefile)=="function" then
-                task.spawn(function()
-                    pcall(function()
-                        local bytes=download(e.icon)
-                        if not bytes or #bytes>2500000 or win.Destroyed then return end
-                        local ext=bytes:sub(1,4)=="\137PNG" and ".png" or bytes:sub(1,2)=="\255\216" and ".jpg"
-                            or bytes:sub(9,12)=="WEBP" and ".webp"
-                        if not ext then return end
-                        local path="MaxiHubIcon_"..tab.Title.."_"..index..ext
-                        writefile(path,bytes)
-                        local uri=asset(path)
-                        local tile=item.Frame:FindFirstChild("Action")
-                        if not uri or not tile or win.Destroyed then return end
-                        local image=Instance.new("ImageLabel")
-                        image.Size=UDim2.fromScale(1,1)
-                        image.BackgroundTransparency=1
-                        image.ScaleType=Enum.ScaleType.Crop
-                        image.Image=uri
-                        image.ZIndex=3
-                        image.Parent=tile
-                        local corner=Instance.new("UICorner")
-                        corner.CornerRadius=UDim.new(0,7)
-                        corner.Parent=image
-                    end)
-                end)
-            end
         end
         rows.empty=tab:Paragraph({Title="No matches",Desc="Clear the search or try another word."})
         filter("")

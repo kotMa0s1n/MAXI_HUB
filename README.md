@@ -32,6 +32,8 @@ loadstring(game:HttpGet("https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/ma
 
 Open **Games** or **Universal** and search by title or feature. On **Home**, use **Copy game template** to get JSON with the current place ID. The [catalog guide](./HUB/README.md) includes examples and a validation command.
 
+**Recover 3D rendering** with **Restore 3D**, **F8** or the Roblox menu. If an older script left you with a blank world, open the picker and choose **Home → Restore 3D**.
+
 Building a Roblox Studio interface? Start with the [MaxiUI installation guide](https://github.com/kotMa0s1n/MAXI_HUB/blob/maxi-ui/UI/README.md#install).
 
 ## Game scripts

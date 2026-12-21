@@ -3,7 +3,6 @@
     {
       "name": "British Railway",
       "short": "Autopilot, doors, AWS, auto next route",
-      "icon": "https://tr.rbxcdn.com/180DAY-125445a32fd17dfa65ef8a5c03909c54/768/432/Image/Webp/noFilter",
       "path": "BR/loader.lua",
       "places": [
         10082031223
@@ -13,7 +12,6 @@
     {
       "name": "Stepford County Railway",
       "short": "Autopilot, doors, AWS, auto next leg",
-      "icon": "https://tr.rbxcdn.com/180DAY-fd6e4e00a55759af453ffd0c7d64c7be/768/432/Image/Webp/noFilter",
       "path": "SCR/loader.lua",
       "places": [
         696347899,
@@ -29,19 +27,16 @@
       "places": [
         132631375778013
       ],
-      "universe": 10772119043,
-      "icon": "https://tr.rbxcdn.com/180DAY-b4eb534804d451d3039257bb09d793a4/768/432/Image/Webp/noFilter"
+      "universe": 10772119043
     },
     {
       "name": "El Paso BR",
       "short": "Border RP autopilot",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/epbr.png",
       "path": "el-paso-br/loader.lua"
     },
     {
       "name": "Dragon Adventures",
       "short": "MAXI HUB Farm | Trees, stones and auto-sell",
-      "icon": "https://tr.rbxcdn.com/180DAY-4d1f4a28803e296a1795d1e3b02ed092/768/432/Image/Webp/noFilter",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxi-hub/master/loader.lua",
       "places": [
         2668101271
@@ -52,55 +47,46 @@
     {
       "name": "Anti AFK",
       "short": "Stops idle kick",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-antiafk.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/anti-afk.lua"
     },
     {
       "name": "UI Keyboard",
       "short": "On-screen keyboard",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-keyboard.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/GUI_keyboard.lua"
     },
     {
       "name": "UNC Check",
       "short": "Executor compatibility test",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-unc.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/UNC.lua"
     },
     {
       "name": "3D Render",
-      "short": "Render settings",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-render.png",
-      "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/3D%20render.lua"
+      "short": "Toggle world rendering. Press F8 to restore.",
+      "tool": "Render"
     },
     {
       "name": "Freecam",
       "short": "Free camera",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-freecam.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/freecam.lua"
     },
     {
       "name": "Inviz",
       "short": "Local invisibility",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-inviz.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/Inviz.lua"
     },
     {
       "name": "Rewind player",
       "short": "Rewind character",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-rewind.png",
       "url": "https://raw.githubusercontent.com/kotMa0s1n/maxkiti01/main/Rewind_the_player.lua"
     },
     {
       "name": "Infinite Yield",
       "short": "Admin commands",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-iy.png",
       "url": "https://raw.githubusercontent.com/EdgeIY/infiniteyield/master/source"
     },
     {
       "name": "Dex Explorer",
       "short": "Instance explorer",
-      "icon": "https://raw.githubusercontent.com/kotMa0s1n/MAXI_HUB/main/HUB/icons/uni-dex.png",
       "url": "https://raw.githubusercontent.com/infyiff/backup/main/dex.lua"
     }
   ]

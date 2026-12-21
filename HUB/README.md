@@ -15,12 +15,11 @@ The launcher reads `HUB/scripts.json` on startup. The array order is the display
   "name": "My game",
   "short": "Route planner and session stats",
   "path": "MyGame/loader.lua",
-  "places": [123456789, 987654321],
-  "icon": "rbxassetid://123456789"
+  "places": [123456789, 987654321]
 }
 ```
 
-Replace the example IDs. You can omit `icon`. Omit all detection fields for manual launch only.
+Replace the example IDs. Omit all detection fields for manual launch only.
 
 ## Add a universal tool
 
@@ -42,18 +41,18 @@ Append this object inside `universal` and set the real file path.
 | `short` | Optional searchable description. |
 | `path` | File relative to the repository root on main. Paths are case sensitive. Use folders without spaces. |
 | `url` | Direct HTTPS script URL instead of `path`. Use only trusted sources. |
-| `icon` | Optional Roblox image URI or HTTPS PNG, JPEG or WebP. Web images need local file and asset support. An arrow is the fallback. |
+| `tool` | Reserved for the built-in `"Render"` control in Universal. It keeps the picker open. |
 | `places` | Game only. Array of unique Roblox place IDs. Highest priority. |
 | `universe` | Game only. One experience ID matching all its places. Lower priority than an explicit place. |
 | `gui` | Optional legacy detector for existing railway entries. Keep `railway` and `drive` unique. |
 
-Use exactly one of `path` and `url`. Universal tools run only on selection. A game with no detection fields still appears in Games. The catalog is public. Never put tokens or private source in it.
+For new scripts use either `path` or `url`. All buttons use the same built-in arrow. Universal tools run only on selection. A game with no detection fields still appears in Games. The catalog is public. Never put tokens or private source in it.
 
 ## Verify a change
 
 From the repository root, run `python3 HUB/check_catalog.py`. Python 3 uses only the standard library. The checker reads the catalog and local paths without downloading or running scripts.
 
-- Open the [picker](./hub.lua) and search for the new entry. Check its icon and launch it.
+- Open the [picker](./hub.lua) and search for the new entry. Check its title and launch it.
 - Run the [normal launcher](../loader.lua) in a matching place and an unrelated place.
 - To disable automatic launch, remove the detection fields. To remove an entry, delete its object.
 
