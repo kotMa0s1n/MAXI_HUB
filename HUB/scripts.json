@@ -30,6 +30,14 @@
       "universe": 10772119043
     },
     {
+      "name": "Tunnel war",
+      "short": "R6 targeting, team visuals and building health",
+      "path": "Tunnel-War/Tunnel-War.lua",
+      "places": [
+        86277251633288
+      ]
+    },
+    {
       "name": "El Paso BR",
       "short": "Border RP autopilot",
       "path": "el-paso-br/loader.lua"

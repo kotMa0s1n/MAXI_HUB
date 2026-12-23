@@ -43,6 +43,7 @@ Building a Roblox Studio interface? Start with the [MaxiUI installation guide](h
 | **British Railway** | Automatic or picker | [BR/loader.lua](./BR/loader.lua) |
 | **Stepford County Railway** | Automatic or picker | [SCR/loader.lua](./SCR/loader.lua) |
 | **Zero Line** | Automatic or picker | [Zero-Line/Zero-Line.lua](./Zero-Line/Zero-Line.lua) |
+| **Tunnel war** | Automatic or picker | [Tunnel-War/Tunnel-War.lua](./Tunnel-War/Tunnel-War.lua) |
 | **El Paso BR** | Picker | [el-paso-br/loader.lua](./el-paso-br/loader.lua) |
 | **Dragon Adventures** | Automatic or picker | [Farm loader · external repository](https://github.com/kotMa0s1n/maxi-hub/blob/master/loader.lua) |
 
