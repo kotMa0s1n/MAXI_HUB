@@ -38,6 +38,14 @@
       ]
     },
     {
+      "name": "KILLSTREAK",
+      "short": "Aim, trigger and separate ESP for players, bots and gifts",
+      "path": "KILLSTREAK/KILLSTREAK.lua",
+      "places": [
+        90184287580174
+      ]
+    },
+    {
       "name": "El Paso BR",
       "short": "Border RP autopilot",
       "path": "el-paso-br/loader.lua"
